@@ -1,369 +1,1775 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="utf-8" />
-        <title>五子棋</title>
-        <style type='text/css'>
-            canvas {
-                display: block;
-                margin: 50px auto;
-                box-shadow: -2px -2px 2px #efefef, 5px 5px 5px #b9b9b9;
-                cursor: pointer;
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>五子棋 - 高级对战系统</title>
+    <style>
+        :root {
+            --primary-color: #4285f4;
+            --secondary-color: #34a853;
+            --accent-color: #ea4335;
+            --light-color: #fbbc05;
+            --dark-color: #333;
+            --bg-color: #f8f9fa;
+            --board-color: #e0bb7a;
+            --board-border: #8b4513;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--dark-color);
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 800px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+        
+        h1 {
+            color: var(--primary-color);
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+        
+        .subtitle {
+            color: var(--dark-color);
+            font-size: 1.2rem;
+            opacity: 0.8;
+        }
+        
+        .game-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 20px;
+        }
+        
+        .board-wrapper {
+            position: relative;
+            margin-bottom: 30px;
+        }
+        
+        .board {
+            display: grid;
+            grid-template-columns: repeat(15, 30px);
+            grid-template-rows: repeat(15, 30px);
+            background-color: var(--board-color);
+            border: 2px solid var(--board-border);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            border-radius: 4px;
+            transition: transform 0.3s ease;
+        }
+        
+        .board:hover {
+            transform: scale(1.01);
+        }
+        
+        .cell {
+            width: 30px;
+            height: 30px;
+            box-sizing: border-box;
+            border: 1px solid var(--board-border);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            position: relative;
+            transition: background-color 0.2s;
+        }
+        
+        .cell:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        .stone {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            z-index: 1;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            transition: transform 0.2s ease-in-out;
+        }
+        
+        .stone.placed {
+            animation: place-stone 0.3s ease-out;
+        }
+        
+        @keyframes place-stone {
+            0% { transform: scale(0.5); opacity: 0.5; }
+            70% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .black {
+            background: radial-gradient(circle at 8px 8px, #444, #000);
+        }
+        
+        .white {
+            background: radial-gradient(circle at 8px 8px, #fff, #ccc);
+        }
+        
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 450px;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        
+        .control-group {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .control-label {
+            font-weight: bold;
+            width: 100px;
+        }
+        
+        select, button {
+            padding: 10px 15px;
+            font-size: 16px;
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+        
+        select {
+            flex-grow: 1;
+            border: 1px solid #ccc;
+            background-color: white;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23007CB2%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px top 50%;
+            background-size: 12px auto;
+            padding-right: 30px;
+        }
+        
+        select:focus, button:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(66, 133, 244, 0.4);
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: space-between;
+        }
+        
+        button {
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        button.primary {
+            background-color: var(--primary-color);
+        }
+        
+        button.primary:hover {
+            background-color: #3367d6;
+        }
+        
+        button.success {
+            background-color: var(--secondary-color);
+        }
+        
+        button.success:hover {
+            background-color: #2d8e47;
+        }
+        
+        button.warning {
+            background-color: var(--light-color);
+        }
+        
+        button.warning:hover {
+            background-color: #e0a800;
+        }
+        
+        button.danger {
+            background-color: var(--accent-color);
+        }
+        
+        button.danger:hover {
+            background-color: #c62828;
+        }
+        
+        button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        
+        .status {
+            font-size: 18px;
+            font-weight: bold;
+            margin: 15px 0;
+            min-height: 27px;
+            padding: 10px 20px;
+            border-radius: 20px;
+            background-color: white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .last-move {
+            position: relative;
+        }
+        
+        .last-move::after {
+            content: '';
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background-color: red;
+            border-radius: 50%;
+            z-index: 2;
+        }
+        
+        .speed-control {
+            width: 100%;
+            margin: 10px 0;
+            -webkit-appearance: none;
+            height: 5px;
+            border-radius: 5px;
+            background: #eee;
+            outline: none;
+        }
+        
+        .speed-control::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .speed-control::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+        
+        .thinking-indicator {
+            color: var(--light-color);
+            font-style: italic;
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 0.6; }
+            50% { opacity: 1; }
+            100% { opacity: 0.6; }
+        }
+        
+        /* 欢迎屏幕样式 */
+        .welcome-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255, 255, 255, 0.98);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            transition: opacity 0.5s ease;
+        }
+        
+        .welcome-content {
+            text-align: center;
+            max-width: 600px;
+            padding: 30px;
+        }
+        
+        .welcome-title {
+            font-size: 3rem;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+        
+        .welcome-subtitle {
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+            color: #666;
+        }
+        
+        .game-logo {
+            width: 150px;
+            height: 150px;
+            margin-bottom: 30px;
+            position: relative;
+        }
+        
+        .game-logo::before,
+        .game-logo::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            top: 0;
+            left: 0;
+        }
+        
+        .game-logo::before {
+            background: radial-gradient(circle at 40px 40px, #444, #000);
+            clip-path: polygon(0 0, 50% 0, 50% 100%, 0 100%);
+        }
+        
+        .game-logo::after {
+            background: radial-gradient(circle at 40px 40px, #fff, #ccc);
+            clip-path: polygon(50% 0, 100% 0, 100% 100%, 50% 100%);
+        }
+        
+        .start-btn {
+            font-size: 1.5rem;
+            padding: 15px 40px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+            box-shadow: 0 4px 15px rgba(66, 133, 244, 0.4);
+        }
+        
+        .start-btn:hover {
+            background-color: #3367d6;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(66, 133, 244, 0.6);
+        }
+        
+        .start-btn:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 10px rgba(66, 133, 244, 0.4);
+        }
+        
+        /* 胜利动画 */
+        .victory-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #f00;
+            opacity: 0;
+        }
+        
+        @keyframes fall {
+            0% { transform: translateY(-100px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+        
+        .game-stats {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            margin-top: 20px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 10px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            min-width: 100px;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        /* 媒体查询 - 适应移动设备 */
+        @media (max-width: 768px) {
+            .controls {
+                width: 95%;
             }
-            .btn-wrap { 
-                display: flex; 
-                flex-direction: row; 
-                justify-content:center;
+            
+            .board {
+                transform: scale(0.8);
+                transform-origin: top center;
             }
-            .btn-wrap div { 
-                margin: 0 10px;
+            
+            h1 {
+                font-size: 2rem;
             }
-            div>span {
-                display: inline-block;
-                padding: 10px 20px;
-                color: #fff;
-                background-color: #EE82EE;
-                border-radius: 5px;
-                cursor: pointer;
-            }
-            div.unable span { 
-                background: #D6D6D4; 
-                color: #adacaa;
-            }
-            #result-wrap {text-align: center;}
-        </style>
-    </head>
-    <body>
-        <h3 id="result-wrap">五子棋（AI版）AI算法由果园AI提供，当前模式：在线（当前服务器状态：正常）</h3>
-        <canvas id="chess" width="450px" height="450px"></canvas>
-        <div class="btn-wrap">
-            <div id='restart' class="restart">
-                <span>重新开始并将当前棋局上传到果园服务器</span>
+        }
+    </style>
+</head>
+<body>
+    <!-- 欢迎屏幕 -->
+    <div class="welcome-screen" id="welcomeScreen">
+        <div class="welcome-content">
+            <div class="game-logo"></div>
+            <h1 class="welcome-title">五子棋大师</h1>
+            <p class="welcome-subtitle">体验经典棋盘游戏的乐趣，挑战强大的AI对手！</p>
+            <button class="start-btn" id="startGame">开始游戏</button>
+        </div>
+    </div>
+    
+    <!-- 主游戏界面 -->
+    <div class="container">
+        <header>
+            <h1>五子棋大师</h1>
+            <p class="subtitle">智能人机对战系统</p>
+        </header>
+        
+        <div class="controls">
+            <div class="control-group">
+                <span class="control-label">游戏模式:</span>
+                <select id="gameMode">
+                    <option value="human-ai">人机对战</option>
+                    <option value="ai-ai">AI对战</option>
+                </select>
             </div>
-            <div id='goback' class="goback unable">
-                <span>悔棋</span>
+            <div class="control-group">
+                <span class="control-label">模型：</span>
+                <select id="difficulty">
+                    <option value="1">GuoShuGo1-js0.7（果园编程 果树™本地算法）</option>
+                    <option value="2" selected>GuoShuGo2-js2.2（果园编程 果树™本地算法）</option>
+                    <option value="3">GuoShuGo3-AIjs2.5（果园编程 果树™本地算法）</option>
+                    <option value="4">GuoShuGo4-AIjs3.0【Alpha-Beta 剪枝】（果园编程 果树™本地算法）</option>
+                    <option value="5">五层思考（本地js算法）</option>
+                    <option value="6">GuoShuGo5.5-AIjs5.5【叉叉树枝算法2.0】（果园果树™ “叉叉” 本地算法）</option>
+                </select>
             </div>
-            <div id='return' class="return unable">
-                <span>撤销悔棋</span>
+            <div class="control-group">
+                <span class="control-label">先手方:</span>
+                <select id="firstMove">
+                    <option value="human" selected>我先手(黑棋)</option>
+                    <option value="ai">电脑先手(黑棋)</option>
+                </select>
+            </div>
+            <div class="control-group" id="aiSpeedGroup" style="display: none;">
+                <span class="control-label">AI速度:</span>
+                <input type="range" id="aiSpeed" min="100" max="2000" step="100" value="500" class="speed-control">
+            </div>
+            <div class="button-group">
+                <button id="restart" class="primary">开始新局</button>
+                <button id="undo" class="warning">悔棋</button>
+            </div>
+            <div class="button-group" id="aiControls" style="display: none;">
+                <button id="pauseAI" class="success">暂停</button>
+                <button id="stepAI" class="danger">单步运行</button>
             </div>
         </div>
-        <script type="text/javascript" charset="utf-8">
-            var over = false;
-            var me = true; //我
-            var _nowi = 0, _nowj = 0; //记录自己下棋的坐标
-            var _compi = 0, _compj = 0; //记录计算机当前下棋的坐标
-            var _myWin = [], _compWin = []; //记录我，计算机赢的情况
-            var backAble = false, returnAble = false; 
-            var resultTxt = document.getElementById('result-wrap');
-            var chressBord = [];//棋盘
-            for(var i = 0; i < 15; i++){
-                chressBord[i] = [];
-                for(var j = 0; j < 15; j++){
-                    chressBord[i][j] = 0;
-                }
-            }
-            //赢法的统计数组
-            var myWin = [];
-            var computerWin = [];
-            //赢法数组
-            var wins = [];
-            for(var i = 0; i < 15; i++){
-                wins[i] = [];
-                for(var j = 0; j < 15; j++){
-                    wins[i][j] = [];
-                }
-            }
-            var count = 0; //赢法总数
-            //横线赢法
-            for(var i = 0; i < 15; i++){
-                for(var j = 0; j < 11; j++){
-                    for(var k = 0; k < 5; k++){
-                        wins[i][j+k][count] = true;
-                    }
-                    count++;
-                }
-            }
-            //竖线赢法
-            for(var i = 0; i < 15; i++){
-                for(var j = 0; j < 11; j++){
-                    for(var k = 0; k < 5; k++){
-                        wins[j+k][i][count] = true;
-                    }
-                    count++;
-                }
-            }
-            //正斜线赢法
-            for(var i = 0; i < 11; i++){
-                for(var j = 0; j < 11; j++){
-                    for(var k = 0; k < 5; k++){
-                        wins[i+k][j+k][count] = true;
-                    }
-                    count++;
-                }
-            }
-            //反斜线赢法
-            for(var i = 0; i < 11; i++){ 
-                for(var j = 14; j > 3; j--){
-                    for(var k = 0; k < 5; k++){
-                        wins[i+k][j-k][count] = true;
-                    }
-                    count++;
-                }
-            }
-            // debugger;
-            for(var i = 0; i < count; i++){
-                myWin[i] = 0;
-                _myWin[i] = 0;
-                computerWin[i] = 0;
-                _compWin[i] = 0;
-            }
-            var chess = document.getElementById("chess");
-            var context = chess.getContext('2d');
-            context.strokeStyle = '#bfbfbf'; //边框颜色
-            var backbtn = document.getElementById("goback");
-            var returnbtn = document.getElementById("return");
-            window.onload = function(){
-                drawChessBoard(); // 画棋盘
-            }
-            document.getElementById("restart").onclick = function(){
-                window.location.reload();
-            }
-            // 我，下棋
-            chess.onclick = function(e){
-                if(over){
-                    return;
-                }
-                if(!me){
-                    return;
-                }
-                // 悔棋功能可用
-                backbtn.className = backbtn.className.replace( new RegExp( "(\\s|^)unable(\\s|$)" )," " ); 
-                var x = e.offsetX;
-                var y = e.offsetY;
-                var i = Math.floor(x / 30);
-                var j = Math.floor(y / 30);
-                _nowi = i;
-                _nowj = j;
-                if(chressBord[i][j] == 0){
-                    oneStep(i,j,me);
-                    chressBord[i][j] = 1; //我，已占位置        
-                                
-                    for(var k = 0; k < count; k++){ // 将可能赢的情况都加1
-                        if(wins[i][j][k]){
-                            // debugger;
-                            myWin[k]++;
-                            _compWin[k] = computerWin[k];
-                            computerWin[k] = 6;//这个位置对方不可能赢了
-                            if(myWin[k] == 5){
-                                // window.alert('你赢了');
-                                resultTxt.innerHTML = '恭喜，你赢了！正在把对局数据上传到果园AI服务器';
-                                over = true;
-                            }
-                        }
-                    }
-                    if(!over){
-                        me = !me;
-                        computerAI();
-                    }
-                }         
-            }
-            // 悔棋
-            backbtn.onclick = function(e){
-                if(!backAble) { return;}
-                over = false;
-                me = true;
-                // resultTxt.innerHTML = 'o(╯□╰)o，悔棋中';
-                // 撤销悔棋功能可用
-                returnbtn.className = returnbtn.className.replace( new RegExp( "(\\s|^)unable(\\s|$)" )," " ); 
-                // 我，悔棋
-                chressBord[_nowi][_nowj] = 0; //我，已占位置 还原
-                minusStep(_nowi, _nowj); //销毁棋子                                  
-                for(var k = 0; k < count; k++){ // 将可能赢的情况都减1
-                    if(wins[_nowi][_nowj][k]){
-                        myWin[k]--;
-                        computerWin[k] = _compWin[k];//这个位置对方可能赢
-                    }
-                }
-                // 计算机相应的悔棋
-                chressBord[_compi][_compj] = 0; //计算机，已占位置 还原
-                minusStep(_compi, _compj); //销毁棋子                                  
-                for(var k = 0; k < count; k++){ // 将可能赢的情况都减1
-                    if(wins[_compi][_compj][k]){
-                        computerWin[k]--;
-                        myWin[k] = _myWin[i];//这个位置对方可能赢
-                    }
-                }
-                resultTxt.innerHTML = '五子棋（AI版）AI算法由果园AI提供，当前模式：在线（当前服务器状态：正常）';
-                returnAble = true;
-                backAble = false;
-            }
-            // 撤销悔棋
-            returnbtn.onclick = function(e){
-                if(!returnAble) { return; }
-                   // 我，撤销悔棋
-                chressBord[_nowi][_nowj] = 1; //我，已占位置 
-                oneStep(_nowi,_nowj,me);                              
-                for(var k = 0; k < count; k++){ 
-                    if(wins[_nowi][_nowj][k]){
-                        myWin[k]++;
-                        _compWin[k] = computerWin[k];
-                        computerWin[k] = 6;//这个位置对方不可能赢
-                    }
-                    if(myWin[k] == 5){
-                        resultTxt.innerHTML = '恭喜，你赢了！';
-                        over = true;
-                    }
-                }
-                // 计算机撤销相应的悔棋
-                chressBord[_compi][_compj] = 2; //计算机，已占位置   
-                oneStep(_compi,_compj,false);                               
-                for(var k = 0; k < count; k++){ // 将可能赢的情况都减1
-                    if(wins[_compi][_compj][k]){
-                        computerWin[k]++;
-                        _myWin[k] = myWin[k];
-                        myWin[k] = 6;//这个位置对方不可能赢
-                    }
-                    if(computerWin[k] == 5){
-                        resultTxt.innerHTML = 'AI获胜';
-                        over = true;
-                    }
-                }
-                returnbtn.className += ' '+ 'unable';
-                returnAble = false;
-                backAble = true;
-            }
-            // 计算机下棋
-            var computerAI = function (){
-                var myScore = [];
-                var computerScore = [];
-                var max = 0;
-                var u = 0, v = 0;
-                for(var i = 0; i < 15; i++){
-                    myScore[i] = [];
-                    computerScore[i] = [];
-                    for(var j = 0; j < 15; j++){
-                        myScore[i][j] = 0;
-                        computerScore[i][j] = 0;
-                    }
-                }
-                for(var i = 0; i < 15; i++){
-                    for(var j = 0; j < 15; j++){
-                        if(chressBord[i][j] == 0){
-                            for(var k = 0; k < count; k++){
-                                if(wins[i][j][k]){
-                                    if(myWin[k] == 1){
-                                        myScore[i][j] += 200;
-                                    }else if(myWin[k] == 2){
-                                        myScore[i][j] += 400;
-                                    }else if(myWin[k] == 3){
-                                        myScore[i][j] += 2000;
-                                    }else if(myWin[k] == 4){
-                                        myScore[i][j] += 10000;
-                                    }
-                                    
-                                    if(computerWin[k] == 1){
-                                        computerScore[i][j] += 220;
-                                    }else if(computerWin[k] == 2){
-                                        computerScore[i][j] += 420;
-                                    }else if(computerWin[k] == 3){
-                                        computerScore[i][j] += 2100;
-                                    }else if(computerWin[k] == 4){
-                                        computerScore[i][j] += 20000;
-                                    }                        
-                                }
-                            }
-                            
-                            if(myScore[i][j] > max){
-                                max  = myScore[i][j];
-                                u = i;
-                                v = j;
-                            }else if(myScore[i][j] == max){
-                                if(computerScore[i][j] > computerScore[u][v]){
-                                    u = i;
-                                    v = j;    
-                                }
-                            }
-                            
-                            if(computerScore[i][j] > max){
-                                max  = computerScore[i][j];
-                                u = i;
-                                v = j;
-                            }else if(computerScore[i][j] == max){
-                                if(myScore[i][j] > myScore[u][v]){
-                                    u = i;
-                                    v = j;    
-                                }
-                            }
-                            
-                        }
-                    }
-                }
-                _compi = u;
-                _compj = v;
-                oneStep(u,v,false);
-                chressBord[u][v] = 2;  //计算机占据位置
-                for(var k = 0; k < count; k++){
-                    if(wins[u][v][k]){
-                        computerWin[k]++;
-                        _myWin[k] = myWin[k];
-                        myWin[k] = 6;//这个位置对方不可能赢了
-                        if(computerWin[k] == 5){
-                            resultTxt.innerHTML = 'o(╯□╰)o，计算机赢了，继续加油哦！';
-                            over = true;
-                        }
-                    }
-                }
-                if(!over){
-                    me = !me;
-                }
-                backAble = true;
-                returnAble = false;
-                var hasClass = new RegExp('unable').test(' ' + returnbtn.className + ' ');
-                if(!hasClass) {
-                    returnbtn.className += ' ' + 'unable';
-                }
-            }
-            //绘画棋盘
-            var drawChessBoard = function() {
-                for(var i = 0; i < 15; i++){
-                    context.moveTo(15 + i * 30 , 15);
-                    context.lineTo(15 + i * 30 , 435);
-                    context.stroke();
-                    context.moveTo(15 , 15 + i * 30);
-                    context.lineTo(435 , 15 + i * 30);
-                    context.stroke();
-                }
-            }
-            //画棋子
-            var oneStep = function(i,j,me) {
-                context.beginPath();
-                context.arc(15 + i * 30, 15 + j * 30, 13, 0, 2 * Math.PI);// 画圆
-                context.closePath();
-                //渐变
-                var gradient = context.createRadialGradient(15 + i * 30 + 2, 15 + j * 30 - 2, 13, 15 + i * 30 + 2, 15 + j * 30 - 2, 0);
-                if(me){
-                    gradient.addColorStop(0,'#0a0a0a');
-                    gradient.addColorStop(1,'#636766');
-                }else{
-                    gradient.addColorStop(0,'#d1d1d1');
-                    gradient.addColorStop(1,'#f9f9f9');
-                }
-                context.fillStyle = gradient;
-                context.fill();
-            }
-            //销毁棋子
-            var minusStep = function(i,j) {
-                //擦除该圆
-                context.clearRect((i) * 30, (j) * 30, 30, 30);
-                // 重画该圆周围的格子
-                context.beginPath();
-                context.moveTo(15+i*30 , j*30);
-                context.lineTo(15+i*30 , j*30 + 30);
-                context.moveTo(i*30, j*30+15);
-                context.lineTo((i+1)*30 , j*30+15);
+        
+        <div class="status" id="status">准备开始</div>
+        
+        <div class="game-container">
+            <div class="board-wrapper">
+                <div class="board" id="board"></div>
+            </div>
+        </div>
+        
+        <div class="game-stats" id="gameStats">
+            <div class="stat-item">
+                <div class="stat-value" id="blackWins">0</div>
+                <div class="stat-label">黑棋胜</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="whiteWins">0</div>
+                <div class="stat-label">白棋胜</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="draws">0</div>
+                <div class="stat-label">平局</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="totalGames">0</div>
+                <div class="stat-label">总局数</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 胜利动画容器 -->
+    <div class="victory-animation" id="victoryAnimation"></div>
     
-                context.stroke();
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 游戏状态
+            const gameState = {
+                board: Array(15).fill().map(() => Array(15).fill(0)),
+                currentPlayer: 1, // 1 是黑棋，2 是白棋
+                gameOver: false,
+                difficulty: 2,
+                lastMove: null,
+                history: [],
+                gameMode: 'human-ai', // 'human-ai' 或 'ai-ai'
+                firstMove: 'human',   // 'human' 或 'ai'
+                aiThinking: false,
+                aiPaused: false,
+                aiSpeed: 500,        // AI思考的毫秒数
+                stats: {             // 游戏统计
+                    blackWins: 0,
+                    whiteWins: 0,
+                    draws: 0,
+                    totalGames: 0
+                },
+                gameStarted: false   // 游戏是否已经开始
+            };
+            
+            // DOM 元素
+            const boardElement = document.getElementById('board');
+            const statusElement = document.getElementById('status');
+            const difficultySelect = document.getElementById('difficulty');
+            const gameModeSelect = document.getElementById('gameMode');
+            const firstMoveSelect = document.getElementById('firstMove');
+            const restartButton = document.getElementById('restart');
+            const undoButton = document.getElementById('undo');
+            const pauseAIButton = document.getElementById('pauseAI');
+            const stepAIButton = document.getElementById('stepAI');
+            const aiSpeedControl = document.getElementById('aiSpeed');
+            const aiControlsGroup = document.getElementById('aiControls');
+            const aiSpeedGroup = document.getElementById('aiSpeedGroup');
+            const welcomeScreen = document.getElementById('welcomeScreen');
+            const startGameButton = document.getElementById('startGame');
+            const victoryAnimation = document.getElementById('victoryAnimation');
+            const gameStatsElement = document.getElementById('gameStats');
+            const blackWinsElement = document.getElementById('blackWins');
+            const whiteWinsElement = document.getElementById('whiteWins');
+            const drawsElement = document.getElementById('draws');
+            const totalGamesElement = document.getElementById('totalGames');
+            
+            // AI思考定时器
+            let aiThinkingTimer = null;
+            
+            // 音效
+            const sounds = {
+                place: new Audio('data:audio/wav;base64,UklGRjIGAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQ4GAAB1/4b/eP96/4P/bP9+/3z/cP9q/3X/cv9h/2r/X/9q/2X/Wf9M/0z/Of9P/z//M/8m/yP/Gv8c/w//FP8V/wn/+f75/vr+8f7r/uH+5P7c/tf+0P7P/sX+vP68/rT+q/6l/qL+lf6V/oz+gf6A/nn+df5v/mn+Y/5c/lb+T/5H/kH+O/43/iz+Kf4i/hr+F/4R/g3+B/4D/v798v3q/eb94v3f/dz91v3V/dP9zf3M/cj9xf3D/cD9v/28/bv9u/24/bj9t/25/bn9uP26/bv9u/29/b/9v/3C/cL9xP3I/cr9zP3O/dH91v3Y/dj93f3h/eX96P3r/fD98f32/fr9/v0D/gb+Df4R/hT+HP4h/iT+K/4y/jb+Pv5D/kf+Tv5T/lr+X/5l/mr+cf54/n3+gv6I/o/+k/6a/qL+qf6u/rb+u/7B/sv+0P7Y/t7+4v7p/u7+9v78/gL/Cf8O/xT/Gf8g/yb/LP80/zr/P/9F/0v/Uf9X/17/Y/9p/3D/dv98/4P/if+P/5b/nP+i/6n/sP+3/73/w//K/9D/1//d/+T/6v/x//j///8FAQ4BEwEaASEBKAEuATYBPQFDAUsBUQFYAV8BZQFsAXIBeQGAAYYBjQGUAZoBoAGnAa0BtAG7AcEByAHPAdUB3AHjAekB8AH2Af0BBAIKAhECFwIeAiQCKwIxAjcCPgJEAkoCUQJXAl0CYwJpAm8CdQJ7AoEChwKMAo8ClQKbAqACpQKqArACsgK5Ar8CwgLJAs4C1ALYAt8C4wLoAu0C8QL2AvoC/AIBAwUDCAMLAw4DEAMUA0oDYAPUA1MEugQJBK8D6ANEA9UCegL2AXcB/ADO/2D/9v6L/iT+vv1Z/fb8l/w1/Nj7fvsm+9H6fvos+tz5jvlB+fj4rvhm+B/42/eY91n3HffX9pf2YvYs9vv1zfWa9W71QvUY9e/0x/Sg9H70W/Q39Bj09vPW87bzlvN582jzTfMy8xfzAfPq8tbyx/K08qHyjfKA8nTyZ/Jd8lXyR/I88jryNvIy8i/yMPIu8i/yMPIz8jTyOPI68j3yQfJH8kryT/JV8lnyYPJn8m7ydfJ88oTyjPKT8p3ypvKw8rnyw/LN8tjy4/Lu8vny7vIJ8xXzIvMu8zrzR/NU82DzbvN788nz1/Pl8/XzA/QT9CP0M/RD9FT0ZPR29Ib0mPSq9Lz0zvTh9PP0BvUZ9S31QPVa9W71g/WX9az1wvXX9e31A/Ya9jD2R/Ze9nX2jfak9r32z/bo9gH3Gvcy90z3PPde94D3kvev98z33Pf59xD4KvhC+Fj4c/iC+J74tvjP+Ob4AfkU+TA5/vkX+jH6S/pn+oH6mvq1+tH66voH+//6JPo++lf6cvqL+qb6wPrb+vb6EvsF+zj7VPtv+4v8p/vD+979+f0W/jH+Tv8r/0b/ZP+A/57/vP/Z//j/FAAAABgANQBTAHAAjQCuAM0A7QALASwBSgFpAYoBqgHLAewBDQIuAk4CcAKRArICzgLwAhIDJgM8A1kDdQORA60DyQPlA/8DGwQ4BFQEcASMBKcEwgTdBPgEEwUuBUkFZAV/BZoFtAXPBeoFBAYgBjsGVQZwBosGoAa7Bs8G6QYDBxgHLQdCB1cHbAeAB5UHqwe/B9MH6Af9BxEIJQg5CE4IYgh2CIoIngi0CKQIxQjACMoI3gjzCP4ICQkUCR8JKgk0CT4JSQlUCV4JaAl0CX4JhwmSCZsJpQmvCbgJwgnLCdQJ3QnmCe4J9wkAAAoJCgwKFQoeCiYKLQo3Cj4KRgpOClUKXQpkCmsKcwp6CoEKiAqPCpYKnQqkCqsKsgq5CsAKxgrNCgAYCiEKLQo5CEMITwhaCAA='),
+                win: new Audio('data:audio/wav;base64,UklGRgwBAABXQVZFZm10IBAAAAABAAEAgD4AAIA+AAABAAEAQGF0YegAAACBgYGCgoKEhISGhoaIiIiKioqMjIyOjo6QkJCSkpKUlJSWlpaYmJiampqcnJyenp6goKCioqKkpKSmpqaoqKiqqqqsrKyurq6wsLCysrK0tLS2tra4uLi6urq8vLy+vr7AwMDCwsLExMTGxsbIyMjKysrMzMzOzs7Q0NHS0tLU1NTW1tbY2Nja2trc3Nze3t7g4ODi4uLk5OTm5ubo6Ojq6urs7Ozu7u7w8PDy8vL09PT29vb4+Pj6+vr8/Pz+/v4AAAAAAAAAAAAAAAAAAAA='),
+                draw: new Audio('data:audio/wav;base64,UklGRgwBAABXQVZFZm10IBAAAAABAAEAgD4AAIA+AAABAAEAQGF0YegAAAAvLy8wMDAwMDAxMTEyMjIzMzM0NDQ1NTU2NjY3Nzc4ODg5OTk6Ojo7Ozs8PDw9PT0+Pj4/Pz9AQEBBQUFCQkJDQ0NERERFRUVGRkZHR0dISEhJSUlKSkpLS0tMTExNTU1OTk5PT09QUFBRUVFSUlJTU1NUVFRVVVVWVlZXV1dYWFhZWVlaWlpbW1tcXFxdXV1eXl5fX19gYGBhYWFiYmJjY2NkZGRlZWVmZmZnZ2doaGhpaWlqampra2tsbGxtbW1ubm5vb29wcHBxcXFycnJzc3N0dHR1dXV2dnZ3d3d4eHh5eXl6enp7e3t8fHx9fX1+fn5/f3+AgICBgYGCgoKDg4OEhISFhYWGhoaHh4eIiIiJiYmKioqLi4uMjIyNjY2Ojo6Pj4+QkJCRkZGSkpKTk5OUlJSVlZWWlpaXl5eYmJiZmZmampqbm5ucnJydnZ2enp6fn5+goKChoaGioqKjo6OkpKSlpaWmpqanp6eoqKipqamqqqqrq6usrKytra2urq6vr6+wsLCxsbGysrI=')
+            };
+
+            // 初始化游戏
+            initWelcomeScreen();
+            initGameControls();
+
+            // 欢迎屏幕初始化
+            function initWelcomeScreen() {
+                // 显示欢迎屏幕
+                welcomeScreen.style.display = 'flex';
+                
+                // 隐藏主游戏界面
+                document.querySelector('.container').style.opacity = '0';
+                document.querySelector('.container').style.pointerEvents = 'none';
+                
+                // 开始游戏按钮事件
+                startGameButton.addEventListener('click', function() {
+                    // 淡出欢迎屏幕
+                    welcomeScreen.style.opacity = '0';
+                    setTimeout(() => {
+                        welcomeScreen.style.display = 'none';
+                        
+                        // 显示主游戏界面
+                        document.querySelector('.container').style.opacity = '1';
+                        document.querySelector('.container').style.pointerEvents = 'auto';
+                        
+                        // 显示游戏统计
+                        gameStatsElement.style.opacity = '1';
+                        
+                        // 开始游戏
+                        resetGame();
+                        gameState.gameStarted = true;
+                    }, 500);
+                });
             }
-        </script>
-    </body>
+            
+            // 初始化游戏控件事件
+            function initGameControls() {
+                // 初始化棋盘
+                initBoard();
+                
+                // 事件监听器
+                difficultySelect.addEventListener('change', function() {
+                    gameState.difficulty = parseInt(this.value);
+                });
+                
+                gameModeSelect.addEventListener('change', handleGameModeChange);
+                
+                firstMoveSelect.addEventListener('change', function() {
+                    gameState.firstMove = this.value;
+                });
+                
+                aiSpeedControl.addEventListener('change', updateAISpeed);
+                aiSpeedControl.addEventListener('input', updateAISpeed);
+                
+                restartButton.addEventListener('click', resetGame);
+                undoButton.addEventListener('click', undoMove);
+                pauseAIButton.addEventListener('click', toggleAIPause);
+                stepAIButton.addEventListener('click', stepAI);
+                
+                // 设置初始UI状态
+                handleGameModeChange();
+                
+                // 加载统计数据
+                loadGameStats();
+            }
+            
+            // 初始化棋盘
+            function initBoard() {
+                boardElement.innerHTML = '';
+                for (let row = 0; row < 15; row++) {
+                    for (let col = 0; col < 15; col++) {
+                        const cell = document.createElement('div');
+                        cell.classList.add('cell');
+                        cell.dataset.row = row;
+                        cell.dataset.col = col;
+                        cell.addEventListener('click', handleCellClick);
+                        boardElement.appendChild(cell);
+                    }
+                }
+            }
+            
+            // 处理单元格点击事件 - 修复玩家无法下棋的问题
+            function handleCellClick(e) {
+                // 判断是否是玩家的回合
+                const isPlayerTurn = (gameState.firstMove === 'human' && gameState.currentPlayer === 1) || 
+                                    (gameState.firstMove === 'ai' && gameState.currentPlayer === 2);
+                
+                // 修改判断条件，处理电脑先手的情况
+                if (gameState.gameOver || gameState.aiThinking || 
+                    (gameState.gameMode === 'ai-ai') || 
+                    (!isPlayerTurn && gameState.gameMode === 'human-ai')) return;
+                
+                const row = parseInt(e.currentTarget.dataset.row);
+                const col = parseInt(e.currentTarget.dataset.col);
+                
+                if (gameState.board[row][col] !== 0) return;
+                
+                makeMove(row, col);
+                sounds.place.play();
+                
+                // 检查玩家是否获胜
+                if (checkWin(row, col)) {
+                    gameState.gameOver = true;
+                    const winner = gameState.currentPlayer === 1 ? '黑棋' : '白棋';
+                    statusElement.textContent = `${winner}获胜！`;
+                    
+                    // 更新游戏统计
+                    updateGameStats(gameState.currentPlayer === 1 ? 'black' : 'white');
+                    
+                    // 播放胜利音效和动画
+                    playVictoryAnimation();
+                    return;
+                }
+                
+                // 检查平局
+                if (checkDraw()) {
+                    gameState.gameOver = true;
+                    statusElement.textContent = '平局！';
+                    
+                    // 更新游戏统计
+                    updateGameStats('draw');
+                    
+                    // 播放平局音效
+                    sounds.draw.play();
+                    return;
+                }
+                
+                // 切换到电脑回合
+                gameState.currentPlayer = gameState.currentPlayer === 1 ? 2 : 1;
+                triggerAIMove();
+            }
+            
+            // 触发AI下棋
+            function triggerAIMove() {
+                if (gameState.gameOver || gameState.aiPaused) return;
+                
+                gameState.aiThinking = true;
+                
+                // 显示思考中状态
+                const playerName = gameState.currentPlayer === 1 ? '黑棋' : '白棋';
+                statusElement.textContent = `${playerName}思考中...`;
+                statusElement.classList.add('thinking-indicator');
+                
+                // 延迟一会儿再下棋，显得更自然
+                clearTimeout(aiThinkingTimer);
+                aiThinkingTimer = setTimeout(() => {
+                    if (!gameState.aiPaused) {
+                        computerMove();
+                    }
+                }, gameState.aiSpeed);
+            }
+            
+            // 下棋动作
+            function makeMove(row, col) {
+                gameState.board[row][col] = gameState.currentPlayer;
+                gameState.history.push({row, col, player: gameState.currentPlayer});
+                updateBoardUI();
+                
+                // 更新最后一步
+                if (gameState.lastMove) {
+                    const cells = document.querySelectorAll('.cell');
+                    const lastCell = cells[gameState.lastMove.row * 15 + gameState.lastMove.col];
+                    lastCell.classList.remove('last-move');
+                }
+                
+                const cells = document.querySelectorAll('.cell');
+                const currentCell = cells[row * 15 + col];
+                currentCell.classList.add('last-move');
+                gameState.lastMove = {row, col};
+                
+                // 添加放置动画
+                const stone = currentCell.querySelector('.stone');
+                if (stone) {
+                    stone.classList.add('placed');
+                    setTimeout(() => {
+                        stone.classList.remove('placed');
+                    }, 300);
+                }
+            }
+            
+            // 电脑落子
+            function computerMove() {
+                if (gameState.gameOver) return;
+                
+                let bestMove;
+                
+                // 根据难度选择算法
+                switch(gameState.difficulty) {
+                    case 1:
+                        bestMove = easyLevelMove();
+                        break;
+                    case 2:
+                        bestMove = mediumLevelMove();
+                        break;
+                    case 3:
+                        bestMove = hardLevelMove(2); // 搜索深度2层
+                        break;
+                    case 4:
+                        bestMove = hardLevelMove(3); // 搜索深度3层
+                        break;
+                    case 5:
+                        bestMove = hardLevelMove(4); // 搜索深度4层
+                        break;
+                    case 6:
+                        bestMove = hardLevelMove(5); // 搜索深度5层
+                        break;
+                    default:
+                        bestMove = mediumLevelMove();
+                }
+                
+                makeMove(bestMove.row, bestMove.col);
+                sounds.place.play();
+                
+                // 移除思考中状态
+                statusElement.classList.remove('thinking-indicator');
+                
+                // 检查电脑是否获胜
+                if (checkWin(bestMove.row, bestMove.col)) {
+                    const winner = gameState.currentPlayer === 1 ? '黑棋' : '白棋';
+                    gameState.gameOver = true;
+                    statusElement.textContent = `${winner}获胜！`;
+                    
+                    // 更新游戏统计
+                    updateGameStats(gameState.currentPlayer === 1 ? 'black' : 'white');
+                    
+                    // 播放胜利音效和动画
+                    playVictoryAnimation();
+                    return;
+                }
+                
+                // 检查平局
+                if (checkDraw()) {
+                    gameState.gameOver = true;
+                    statusElement.textContent = '平局！';
+                    
+                    // 更新游戏统计
+                    updateGameStats('draw');
+                    
+                    // 播放平局音效
+                    sounds.draw.play();
+                    return;
+                }
+                
+                // 切换玩家
+                gameState.currentPlayer = gameState.currentPlayer === 1 ? 2 : 1;
+                gameState.aiThinking = false;
+                
+                // 在AI对战模式下，继续AI下一步
+                if (gameState.gameMode === 'ai-ai' && !gameState.gameOver && !gameState.aiPaused) {
+                    triggerAIMove();
+                } else if (gameState.gameMode === 'human-ai') {
+                    const currentPlayerName = gameState.currentPlayer === 1 ? '黑棋' : '白棋';
+                    statusElement.textContent = `轮到${currentPlayerName}下棋`;
+                }
+            }
+            
+            // 播放胜利动画
+            function playVictoryAnimation() {
+                // 播放胜利音效
+                sounds.win.play();
+                
+                // 创建五彩纸屑效果
+                const colors = ['#f44336', '#e91e63', '#9c27b0', '#673ab7', '#3f51b5', '#2196f3', '#03a9f4', '#00bcd4', '#009688', '#4caf50', '#8bc34a', '#cddc39', '#ffeb3b', '#ffc107', '#ff9800', '#ff5722'];
+                
+                for (let i = 0; i < 100; i++) {
+                    const confetti = document.createElement('div');
+                    confetti.classList.add('confetti');
+                    
+                    // 随机位置、颜色和大小
+                    const x = Math.random() * window.innerWidth;
+                    const color = colors[Math.floor(Math.random() * colors.length)];
+                    const size = Math.random() * 10 + 5;
+                    
+                    confetti.style.left = `${x}px`;
+                    confetti.style.width = `${size}px`;
+                    confetti.style.height = `${size}px`;
+                    confetti.style.backgroundColor = color;
+                    confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                    
+                    // 添加动画
+                    confetti.style.animation = `fall ${Math.random() * 3 + 2}s linear forwards`;
+                    confetti.style.animationDelay = `${Math.random() * 2}s`;
+                    
+                    victoryAnimation.appendChild(confetti);
+                }
+                
+                // 清除动画元素
+                setTimeout(() => {
+                    victoryAnimation.innerHTML = '';
+                }, 5000);
+            }
+
+            // 更新游戏统计
+            function updateGameStats(result) {
+                gameState.stats.totalGames++;
+                
+                if (result === 'black') {
+                    gameState.stats.blackWins++;
+                } else if (result === 'white') {
+                    gameState.stats.whiteWins++;
+                } else if (result === 'draw') {
+                    gameState.stats.draws++;
+                }
+                
+                // 更新UI
+                blackWinsElement.textContent = gameState.stats.blackWins;
+                whiteWinsElement.textContent = gameState.stats.whiteWins;
+                drawsElement.textContent = gameState.stats.draws;
+                totalGamesElement.textContent = gameState.stats.totalGames;
+                
+                // 保存统计数据
+                saveGameStats();
+            }
+            
+            // 保存游戏统计到本地存储
+            function saveGameStats() {
+                try {
+                    localStorage.setItem('gomokuStats', JSON.stringify(gameState.stats));
+                } catch(e) {
+                    console.log('无法保存游戏统计：', e);
+                }
+            }
+            
+            // 从本地存储加载游戏统计
+            function loadGameStats() {
+                try {
+                    const savedStats = localStorage.getItem('gomokuStats');
+                    if (savedStats) {
+                        gameState.stats = JSON.parse(savedStats);
+                        
+                        // 更新UI
+                        blackWinsElement.textContent = gameState.stats.blackWins;
+                        whiteWinsElement.textContent = gameState.stats.whiteWins;
+                        drawsElement.textContent = gameState.stats.draws;
+                        totalGamesElement.textContent = gameState.stats.totalGames;
+                    }
+                } catch(e) {
+                    console.log('无法加载游戏统计：', e);
+                }
+            }
+
+            // 简单难度 - 随机落子，但会阻止玩家连成四子
+            function easyLevelMove() {
+                // 首先检查是否有紧急情况（对手即将获胜）
+                const blockMove = findBlockingMove();
+                if (blockMove) return blockMove;
+                
+                // 检查自己能否获胜
+                const winningMove = findWinningMove(gameState.currentPlayer);
+                if (winningMove) return winningMove;
+                
+                // 没有紧急情况，随机选择一个位置
+                const emptySpots = [];
+                for (let row = 0; row < 15; row++) {
+                    for (let col = 0; col < 15; col++) {
+                        if (gameState.board[row][col] === 0) {
+                            emptySpots.push({row, col});
+                        }
+                    }
+                }
+                
+                // 随机选择一个空位
+                if (emptySpots.length > 0) {
+                    const randomIndex = Math.floor(Math.random() * emptySpots.length);
+                    return emptySpots[randomIndex];
+                }
+                
+                // 没有空位（理论上不应该到这里）
+                return {row: 7, col: 7};
+            }
+            
+            // 中等难度 - 会进攻也会防守
+            function mediumLevelMove() {
+                // 首先检查自己能否连成五子
+                const winningMove = findWinningMove(gameState.currentPlayer);
+                if (winningMove) return winningMove;
+                
+                // 然后检查是否需要阻止对手获胜
+                const blockMove = findBlockingMove();
+                if (blockMove) return blockMove;
+                
+                // 没有紧急情况，尝试找到一个好的进攻位置
+                const offensiveMove = findOffensiveMove();
+                if (offensiveMove) return offensiveMove;
+                
+                // 如果没有明显的好位置，随机选择一个附近有棋子的位置
+                return findNearbyMove();
+            }
+            
+            // 困难难度 - 使用 alpha-beta 剪枝的极大极小搜索
+            function hardLevelMove(depth) {
+                // 首先检查自己能否连成五子
+                const winningMove = findWinningMove(gameState.currentPlayer);
+                if (winningMove) return winningMove;
+                
+                // 然后检查是否需要阻止对手获胜
+                const opponentPlayer = gameState.currentPlayer === 1 ? 2 : 1;
+                const blockMove = findWinningMove(opponentPlayer);
+                if (blockMove) return blockMove;
+                
+                // 使用 alpha-beta 剪枝搜索找到最佳位置
+                const maxPlayer = gameState.currentPlayer;
+                let bestMove = null;
+                let bestScore = -Infinity;
+                let alpha = -Infinity;
+                let beta = Infinity;
+                
+                // 获取有价值的候选移动，而不是遍历所有空位
+                const candidates = generateMoves();
+                
+                for (const move of candidates) {
+                    // 临时下一步棋
+                    gameState.board[move.row][move.col] = gameState.currentPlayer;
+                    
+                    // 使用极大极小搜索评估这个移动
+                    const score = minimax(depth - 1, false, alpha, beta, maxPlayer);
+                    
+                    // 撤销这一步
+                    gameState.board[move.row][move.col] = 0;
+                    
+                    if (score > bestScore) {
+                        bestScore = score;
+                        bestMove = move;
+                    }
+                    
+                    alpha = Math.max(alpha, bestScore);
+                }
+                
+                return bestMove || findNearbyMove();
+            }
+            
+            // 游戏逻辑函数 - 这些与前面相同，略去...
+            // 生成有价值的候选移动
+            function generateMoves() {
+                const candidates = [];
+                const visited = new Set();
+                
+                // 开局特殊处理 - 直接下中心点
+                if (isEmptyBoard()) {
+                    return [{row: 7, col: 7}];
+                }
+                
+                // 遍历棋盘，找到所有现有棋子周围的空位
+                for (let row = 0; row < 15; row++) {
+                    for (let col = 0; col < 15; col++) {
+                        if (gameState.board[row][col] !== 0) { // 有棋子的位置
+                            // 检查周围的8个方向
+                            for (let dr = -1; dr <= 1; dr++) {
+                                for (let dc = -1; dc <= 1; dc++) {
+                                    if (dr === 0 && dc === 0) continue;
+                                    
+                                    const newRow = row + dr;
+                                    const newCol = col + dc;
+                                    const key = `${newRow},${newCol}`;
+                                    
+                                    // 如果位置有效、为空且未被访问过
+                                    if (newRow >= 0 && newRow < 15 && 
+                                        newCol >= 0 && newCol < 15 && 
+                                        gameState.board[newRow][newCol] === 0 && 
+                                        !visited.has(key)) {
+                                        
+                                        candidates.push({row: newRow, col: newCol});
+                                        visited.add(key);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                
+                // 如果没有候选位置，返回中心位置
+                if (candidates.length === 0) {
+                    // 检查中心位置是否可用
+                    if (gameState.board[7][7] === 0) {
+                        candidates.push({row: 7, col: 7});
+                    } else {
+                        // 如果中心位置已被占用，找一个最近的空位
+                        const nearCenter = findNearCenterPosition();
+                        if (nearCenter) {
+                            candidates.push(nearCenter);
+                        }
+                    }
+                }
+                
+                // 按照位置评估对候选移动进行排序
+                const currentPlayer = gameState.currentPlayer;
+                return candidates.sort((a, b) => {
+                    const scoreA = evaluatePosition(a.row, a.col, currentPlayer);
+                    const scoreB = evaluatePosition(b.row, b.col, currentPlayer);
+                    return scoreB - scoreA; // 降序排序
+                });
+            }
+            
+            // 找到靠近中心的空位
+            function findNearCenterPosition() {
+                const center = 7;
+                // 从中心开始向外扩散寻找空位
+                for (let distance = 1; distance <= 7; distance++) {
+                    for (let dr = -distance; dr <= distance; dr++) {
+                        for (let dc = -distance; dc <= distance; dc++) {
+                            // 只检查距离恰好为distance的点
+                            if (Math.abs(dr) === distance || Math.abs(dc) === distance) {
+                                const row = center + dr;
+                                const col = center + dc;
+                                if (row >= 0 && row < 15 && col >= 0 && col < 15 && 
+                                    gameState.board[row][col] === 0) {
+                                    return {row, col};
+                                }
+                            }
+                        }
+                    }
+                }
+                return null;
+            }
+            
+            // 检查棋盘是否为空
+            function isEmptyBoard() {
+                for (let row = 0; row < 15; row++) {
+                    for (let col = 0; col < 15; col++) {
+                        if (gameState.board[row][col] !== 0) {
+                            return false;
+                        }
+                    }
+                }
+                return true;
+            }
+            
+            // 极大极小搜索算法，带 alpha-beta 剪枝 - 完整实现
+            function minimax(depth, isMaximizing, alpha, beta, maxPlayer) {
+                // 游戏结束或达到预定深度，返回评估分数
+                if (depth === 0) {
+                    return evaluateBoard(maxPlayer);
+                }
+                
+                // 检查是否有获胜情况
+                for (let row = 0; row < 15; row++) {
+                    for (let col = 0; col < 15; col++) {
+                        if (gameState.board[row][col] !== 0 && checkWin(row, col)) {
+                            // 如果当前玩家获胜，返回正分数；如果对手获胜，返回负分数
+                            return gameState.board[row][col] === maxPlayer ? 100000 : -100000;
+                        }
+                    }
+                }
+                
+                const candidates = generateMoves();
+                const currentPlayer = isMaximizing ? maxPlayer : (maxPlayer === 1 ? 2 : 1);
+                
+                if (isMaximizing) { // 最大化玩家的回合
+                    let maxScore = -Infinity;
+                    for (const move of candidates) {
+                        if (gameState.board[move.row][move.col] === 0) {
+                            // 模拟下棋
+                            gameState.board[move.row][move.col] = currentPlayer;
+                            
+                            const score = minimax(depth - 1, false, alpha, beta, maxPlayer);
+                            
+                            // 撤销下棋
+                            gameState.board[move.row][move.col] = 0;
+                            
+                            maxScore = Math.max(maxScore, score);
+                            alpha = Math.max(alpha, maxScore);
+                            
+                            // Alpha-Beta 剪枝
+                            if (beta <= alpha) {
+                                break;
+                            }
+                        }
+                    }
+                    return maxScore;
+                } else { // 最小化玩家的回合
+                    let minScore = Infinity;
+                    for (const move of candidates) {
+                        if (gameState.board[move.row][move.col] === 0) {
+                            // 模拟下棋
+                            gameState.board[move.row][move.col] = currentPlayer;
+                            
+                            const score = minimax(depth - 1, true, alpha, beta, maxPlayer);
+                            
+                            // 撤销下棋
+                            gameState.board[move.row][move.col] = 0;
+                            
+                            minScore = Math.min(minScore, score);
+                            beta = Math.min(beta, minScore);
+                            
+                            // Alpha-Beta 剪枝
+                            if (beta <= alpha) {
+                                break;
+                            }
+                        }
+                    }
+                    return minScore;
+                }
+            }
+            
+            // 评估整个棋盘状态 - 完整实现
+            function evaluateBoard(player) {
+                let score = 0;
+                const opponent = player === 1 ? 2 : 1;
+                
+                // 水平、垂直和对角线方向评估
+                for (let row = 0; row < 15; row++) {
+                    for (let col = 0; col < 15; col++) {
+                        if (gameState.board[row][col] !== 0) {
+                            // 添加此位置的评估分数
+                            const piecePlayer = gameState.board[row][col];
+                            const positionScore = evaluatePosition(row, col, piecePlayer);
+                            
+                            // 如果是当前玩家的棋子，加分；如果是对手的棋子，减分
+                            if (piecePlayer === player) {
+                                score += positionScore;
+                            } else {
+                                score -= positionScore;
+                            }
+                        }
+                    }
+                }
+                
+                return score;
+            }
+            
+            // 更新棋盘UI
+            function updateBoardUI() {
+                const cells = document.querySelectorAll('.cell');
+                
+                for (let row = 0; row < 15; row++) {
+                    for (let col = 0; col < 15; col++) {
+                        const index = row * 15 + col;
+                        const cell = cells[index];
+                        
+                        // 清除以前的棋子
+                        while (cell.firstChild) {
+                            cell.removeChild(cell.firstChild);
+                        }
+                        
+                        // 如果有棋子，添加棋子元素
+                        if (gameState.board[row][col] !== 0) {
+                            const stone = document.createElement('div');
+                            stone.classList.add('stone');
+                            stone.classList.add(gameState.board[row][col] === 1 ? 'black' : 'white');
+                            cell.appendChild(stone);
+                        }
+                    }
+                }
+            }
+            
+            // 重置游戏
+            function resetGame() {
+                // 清除AI思考定时器
+                clearTimeout(aiThinkingTimer);
+                
+                gameState.board = Array(15).fill().map(() => Array(15).fill(0));
+                gameState.gameOver = false;
+                gameState.difficulty = parseInt(difficultySelect.value);
+                gameState.lastMove = null;
+                gameState.history = [];
+                gameState.gameMode = gameModeSelect.value;
+                gameState.firstMove = firstMoveSelect.value;
+                gameState.aiThinking = false;
+                gameState.aiPaused = false;
+                
+                initBoard();
+                statusElement.textContent = '游戏开始';
+                statusElement.classList.remove('thinking-indicator');
+                
+                // 更新AI控制UI
+                if (gameState.gameMode === 'ai-ai') {
+                    aiControlsGroup.style.display = 'flex';
+                    aiSpeedGroup.style.display = 'flex';
+                    pauseAIButton.textContent = '暂停';
+                    gameState.aiPaused = false;
+                } else {
+                    aiControlsGroup.style.display = 'none';
+                    aiSpeedGroup.style.display = 'none';
+                }
+                
+                // 设置第一个玩家
+                gameState.currentPlayer = 1; // 默认为黑棋先行
+                
+                // 如果是AI先手或AI对战，触发AI下棋
+                if ((gameState.gameMode === 'human-ai' && gameState.firstMove === 'ai') || 
+                    gameState.gameMode === 'ai-ai') {
+                    triggerAIMove();
+                } else {
+                    statusElement.textContent = '轮到黑棋下棋';
+                }
+            }
+            
+            // 悔棋
+            function undoMove() {
+                if (gameState.gameOver || gameState.history.length === 0 || gameState.aiThinking) {
+                    return;
+                }
+                
+                // 清除AI思考定时器
+                clearTimeout(aiThinkingTimer);
+                gameState.aiThinking = false;
+                
+                // 在AI对战模式下禁用悔棋
+                if (gameState.gameMode === 'ai-ai') {
+                    return;
+                }
+                
+                // 在人机对战模式下，撤销两步（玩家和电脑的各一步）
+                const stepsToUndo = gameState.gameMode === 'human-ai' ? 2 : 1;
+                
+                // 撤销最后几步
+                for (let i = 0; i < stepsToUndo; i++) {
+                    if (gameState.history.length > 0) {
+                        const lastMove = gameState.history.pop();
+                        gameState.board[lastMove.row][lastMove.col] = 0;
+                    } else {
+                        break;
+                    }
+                }
+                
+                // 恢复最后一步的标记
+                if (gameState.history.length > 0) {
+                    const lastHistoryMove = gameState.history[gameState.history.length - 1];
+                    gameState.lastMove = {row: lastHistoryMove.row, col: lastHistoryMove.col};
+                } else {
+                    gameState.lastMove = null;
+                }
+                
+                // 设置为玩家回合
+                if (gameState.gameMode === 'human-ai') {
+                    gameState.currentPlayer = 1;
+                } else {
+                    // 在双人模式中切换玩家
+                    gameState.currentPlayer = gameState.history.length % 2 === 0 ? 1 : 2;
+                }
+                
+                gameState.gameOver = false;
+                updateBoardUI();
+                
+                // 更新最后一步标记
+                if (gameState.lastMove) {
+                    const cells = document.querySelectorAll('.cell');
+                    const lastCell = cells[gameState.lastMove.row * 15 + gameState.lastMove.col];
+                    lastCell.classList.add('last-move');
+                }
+                
+                const playerName = gameState.currentPlayer === 1 ? '黑棋' : '白棋';
+                statusElement.textContent = `轮到${playerName}下棋`;
+                statusElement.classList.remove('thinking-indicator');
+            }
+            
+            // AI操作控制函数
+            function toggleAIPause() {
+                if (gameState.gameMode !== 'ai-ai') return;
+                
+                gameState.aiPaused = !gameState.aiPaused;
+                pauseAIButton.textContent = gameState.aiPaused ? '继续' : '暂停';
+                
+                if (!gameState.aiPaused && !gameState.gameOver && !gameState.aiThinking) {
+                    triggerAIMove();
+                }
+            }
+            
+            function stepAI() {
+                if (gameState.gameMode !== 'ai-ai' || gameState.gameOver || gameState.aiThinking) return;
+                
+                // 暂停自动运行
+                gameState.aiPaused = true;
+                pauseAIButton.textContent = '继续';
+                
+                // 执行一次AI移动
+                triggerAIMove();
+            }
+            
+            function updateAISpeed() {
+                gameState.aiSpeed = parseInt(aiSpeedControl.value);
+            }
+            
+            // 游戏模式变化处理
+            function handleGameModeChange() {
+                const newMode = gameModeSelect.value;
+                gameState.gameMode = newMode;
+                
+                // 显示或隐藏相关控制
+                if (newMode === 'ai-ai') {
+                    aiControlsGroup.style.display = 'flex';
+                    aiSpeedGroup.style.display = 'flex';
+                    firstMoveSelect.disabled = true; // 在AI对战模式中禁用先手选择
+                } else {
+                    aiControlsGroup.style.display = 'none';
+                    aiSpeedGroup.style.display = 'none';
+                    firstMoveSelect.disabled = false; // 在人机对战模式中启用先手选择
+                }
+            }
+            
+            // 检查浏览器兼容性
+            function checkBrowserSupport() {
+                if (!window.localStorage) {
+                    console.warn('浏览器不支持本地存储，游戏统计功能将不可用');
+                }
+                
+                if (!window.Audio) {
+                    console.warn('浏览器不支持音频播放，游戏音效将不可用');
+                }
+            }
+            
+            // 初始化检查
+            checkBrowserSupport();
+        
+        // 寻找阻止对手获胜的走法 - 修复实现
+        function findBlockingMove() {
+            const opponent = gameState.currentPlayer === 1 ? 2 : 1;
+            return findWinningMove(opponent);
+        }
+        
+        // 寻找获胜走法 - 修复实现
+        function findWinningMove(player) {
+            // 遍历所有空位，检查是否有获胜走法
+            for (let row = 0; row < 15; row++) {
+                for (let col = 0; col < 15; col++) {
+                    if (gameState.board[row][col] === 0) {
+                        // 临时下一步棋
+                        gameState.board[row][col] = player;
+                        
+                        // 检查是否获胜
+                        const isWinning = checkWin(row, col);
+                        
+                        // 撤销这一步
+                        gameState.board[row][col] = 0;
+                        
+                        if (isWinning) {
+                            return {row, col};
+                        }
+                    }
+                }
+            }
+            return null;
+        }
+        
+        // 寻找有进攻性的走法 - 修复实现
+        function findOffensiveMove() {
+            let bestScore = -1;
+            let bestMove = null;
+            const currentPlayer = gameState.currentPlayer;
+            
+            for (let row = 0; row < 15; row++) {
+                for (let col = 0; col < 15; col++) {
+                    if (gameState.board[row][col] === 0) {
+                        // 计算这一步的进攻得分
+                        const score = evaluateOffensiveValue(row, col, currentPlayer);
+                        
+                        if (score > bestScore) {
+                            bestScore = score;
+                            bestMove = {row, col};
+                        }
+                    }
+                }
+            }
+            
+            return bestMove;
+        }
+        
+        // 寻找附近有棋子的位置 - 修复实现
+        function findNearbyMove() {
+            const directions = [
+                [-1, -1], [-1, 0], [-1, 1],
+                [0, -1],           [0, 1],
+                [1, -1],  [1, 0],  [1, 1]
+            ];
+            
+            const candidates = [];
+            
+            // 如果是空棋盘，直接返回中心位置
+            if (isEmptyBoard()) {
+                return {row: 7, col: 7};
+            }
+            
+            for (let row = 0; row < 15; row++) {
+                for (let col = 0; col < 15; col++) {
+                    if (gameState.board[row][col] === 0) {
+                        // 检查附近是否有棋子
+                        let hasNeighbor = false;
+                        
+                        for (const [dr, dc] of directions) {
+                            const newRow = row + dr;
+                            const newCol = col + dc;
+                            
+                            if (newRow >= 0 && newRow < 15 && newCol >= 0 && newCol < 15 &&
+                                gameState.board[newRow][newCol] !== 0) {
+                                hasNeighbor = true;
+                                break;
+                            }
+                        }
+                        
+                        if (hasNeighbor) {
+                            candidates.push({row, col});
+                        }
+                    }
+                }
+            }
+            
+            // 如果有候选位置，随机选择一个
+            if (candidates.length > 0) {
+                const randomIndex = Math.floor(Math.random() * candidates.length);
+                return candidates[randomIndex];
+            }
+            
+            // 如果没有候选位置，选择棋盘中心
+            if (gameState.board[7][7] === 0) {
+                return {row: 7, col: 7};
+            }
+            
+            // 如果中心已被占用，找到第一个空位
+            for (let row = 0; row < 15; row++) {
+                for (let col = 0; col < 15; col++) {
+                    if (gameState.board[row][col] === 0) {
+                        return {row, col};
+                    }
+                }
+            }
+            
+            return null; // 这种情况不应该发生，因为前面会检查平局
+        }
+        
+        // 评估一个位置的进攻价值 - 修复实现
+        function evaluateOffensiveValue(row, col, player) {
+            const directions = [
+                [1, 0],   // 水平
+                [0, 1],   // 垂直
+                [1, 1],   // 对角线
+                [1, -1]   // 反对角线
+            ];
+            
+            let maxScore = 0;
+            
+            // 对每个方向进行评估
+            for (const [dr, dc] of directions) {
+                let score = 0;
+                
+                // 在该位置临时放置棋子
+                gameState.board[row][col] = player;
+                
+                // 计算连续的棋子数量
+                let count = 1;  // 包括当前位置
+                let blocked = 0;  // 被阻挡的端点数
+                
+                // 向一个方向查找
+                for (let i = 1; i <= 4; i++) {
+                    const newRow = row + dr * i;
+                    const newCol = col + dc * i;
+                    
+                    if (newRow >= 0 && newRow < 15 && newCol >= 0 && newCol < 15) {
+                        if (gameState.board[newRow][newCol] === player) {
+                            count++;
+                        } else if (gameState.board[newRow][newCol] !== 0) {
+                            blocked++;
+                            break;
+                        } else {
+                            break;
+                        }
+                    } else {
+                        blocked++;
+                        break;
+                    }
+                }
+                
+                // 向另一个方向查找
+                for (let i = 1; i <= 4; i++) {
+                    const newRow = row - dr * i;
+                    const newCol = col - dc * i;
+                    
+                    if (newRow >= 0 && newRow < 15 && newCol >= 0 && newCol < 15) {
+                        if (gameState.board[newRow][newCol] === player) {
+                            count++;
+                        } else if (gameState.board[newRow][newCol] !== 0) {
+                            blocked++;
+                            break;
+                        } else {
+                            break;
+                        }
+                    } else {
+                        blocked++;
+                        break;
+                    }
+                }
+                
+                // 恢复棋盘
+                gameState.board[row][col] = 0;
+                
+                // 根据连续棋子数量和被阻挡情况评分
+                if (count >= 5) {
+                    score = 100;  // 五子连珠
+                } else if (count === 4 && blocked === 0) {
+                    score = 90;   // 活四
+                } else if (count === 4 && blocked === 1) {
+                    score = 60;   // 冲四
+                } else if (count === 3 && blocked === 0) {
+                    score = 50;   // 活三
+                } else if (count === 3 && blocked === 1) {
+                    score = 30;   // 冲三
+                } else if (count === 2 && blocked === 0) {
+                    score = 20;   // 活二
+                }
+                
+                maxScore = Math.max(maxScore, score);
+            }
+            
+            return maxScore;
+        }
+        
+        // 评估特定位置的分数 - 修复实现
+        function evaluatePosition(row, col, player) {
+            const directions = [
+                [1, 0],   // 水平
+                [0, 1],   // 垂直
+                [1, 1],   // 对角线
+                [1, -1]   // 反对角线
+            ];
+            
+            let totalScore = 0;
+            const currentValue = gameState.board[row][col];
+            
+            // 临时设置棋子进行评估
+            if (gameState.board[row][col] === 0) {
+                gameState.board[row][col] = player;
+            }
+            
+            // 评估四个方向
+            for (const [dr, dc] of directions) {
+                const pattern = getLinePattern(row, col, dr, dc, player);
+                totalScore += getPatternScore(pattern);
+            }
+            
+            // 恢复棋盘
+            if (currentValue === 0) {
+                gameState.board[row][col] = 0;
+            }
+            
+            return totalScore;
+        }
+        
+        // 获取一个方向上的棋型 - 修复实现
+        function getLinePattern(row, col, dr, dc, player) {
+            const opponent = player === 1 ? 2 : 1;
+            let pattern = '';
+            
+            // 向一个方向查找
+            for (let i = -4; i <= 4; i++) {
+                const newRow = row + dr * i;
+                const newCol = col + dc * i;
+                
+                if (newRow >= 0 && newRow < 15 && newCol >= 0 && newCol < 15) {
+                    if (gameState.board[newRow][newCol] === player) {
+                        pattern += 'O';  // 己方棋子
+                    } else if (gameState.board[newRow][newCol] === opponent) {
+                        pattern += 'X';  // 对方棋子
+                    } else {
+                        pattern += '.';  // 空白位置
+                    }
+                } else {
+                    pattern += 'B';  // 边界
+                }
+            }
+            
+            return pattern;
+        }
+        
+        // 评估棋型的分数 - 修复实现
+        function getPatternScore(pattern) {
+            // 五连
+            if (pattern.includes('OOOOO')) return 100000;
+            
+            // 活四
+            if (pattern.includes('.OOOO.')) return 10000;
+            
+            // 冲四
+            if (pattern.includes('XOOOO.') || 
+                pattern.includes('.OOOOX') || 
+                pattern.includes('OOO.O') || 
+                pattern.includes('O.OOO') || 
+                pattern.includes('OO.OO')) return 1000;
+            
+            // 活三
+            if (pattern.includes('.OOO..') || 
+                pattern.includes('..OOO.') || 
+                pattern.includes('.O.OO.') || 
+                pattern.includes('.OO.O.')) return 500;
+            
+            // 冲三
+            if (pattern.includes('XOO.O.') || 
+                pattern.includes('.O.OOX') || 
+                pattern.includes('XO.OO.') || 
+                pattern.includes('.OO.OX')) return 100;
+            
+            // 活二
+            if (pattern.includes('..OO..') || 
+                pattern.includes('.O.O..') || 
+                pattern.includes('..O.O.')) return 50;
+            
+            // 冲二
+            if (pattern.includes('X.OO..') || 
+                pattern.includes('..OO.X') || 
+                pattern.includes('X.O.O.') || 
+                pattern.includes('.O.O.X')) return 10;
+            
+            // 单子
+            if (pattern.includes('.O.')) return 1;
+            
+            return 0;
+        }
+        
+        // 检查是否获胜 - 修复实现
+        function checkWin(row, col) {
+            const player = gameState.board[row][col];
+            if (player === 0) return false; // 无棋子位置不可能获胜
+            
+            const directions = [
+                [0, 1],   // 水平
+                [1, 0],   // 垂直
+                [1, 1],   // 对角线
+                [1, -1]   // 反对角线
+            ];
+            
+            for (const [dr, dc] of directions) {
+                let count = 1;  // 包括当前位置
+                
+                // 向一个方向查找
+                for (let i = 1; i <= 4; i++) {
+                    const newRow = row + dr * i;
+                    const newCol = col + dc * i;
+                    
+                    if (newRow >= 0 && newRow < 15 && newCol >= 0 && newCol < 15 &&
+                        gameState.board[newRow][newCol] === player) {
+                        count++;
+                    } else {
+                        break;
+                    }
+                }
+                
+                // 向另一个方向查找
+                for (let i = 1; i <= 4; i++) {
+                    const newRow = row - dr * i;
+                    const newCol = col - dc * i;
+                    
+                    if (newRow >= 0 && newRow < 15 && newCol >= 0 && newCol < 15 &&
+                        gameState.board[newRow][newCol] === player) {
+                        count++;
+                    } else {
+                        break;
+                    }
+                }
+                
+                if (count >= 5) {
+                    return true;
+                }
+            }
+            
+            return false;
+        }
+        
+        // 检查是否平局 - 修复实现
+        function checkDraw() {
+            for (let row = 0; row < 15; row++) {
+                for (let col = 0; col < 15; col++) {
+                    if (gameState.board[row][col] === 0) {
+                        return false;  // 还有空位，不是平局
+                    }
+                }
+            }
+            return true;  // 没有空位了，平局
+        }
+        
+        // ...existing code...
+    });
+</script>
+</body>
 </html>
